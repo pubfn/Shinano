@@ -13,7 +13,7 @@ type Message struct {
 }
 
 func ReadPacket(data []byte) (Message, error) {
-	if len(data) < 5 {
+	if len(data) < 7 {
 		return Message{}, io.ErrUnexpectedEOF
 	}
 	msg := Message{

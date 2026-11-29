@@ -7,7 +7,7 @@ import (
 	"Shinano/constructor"
 )
 
-func Hande(id int, data *[]byte, c net.Conn, idx int) {
+func Handle(id int, data *[]byte, c net.Conn, idx int) {
 	handlers := constructor.Registry[id]
 
 	for _, handler := range handlers {

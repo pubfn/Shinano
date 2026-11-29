@@ -62,6 +62,6 @@ func conn(c net.Conn) {
 		}
 
 		fmt.Println("Message Id", msg.Id)
-		packets.Hande(msg.Id, &msg.Message, c, msg.Index)
+		packets.Handle(msg.Id, &msg.Message, c, msg.Index)
 	}
 }

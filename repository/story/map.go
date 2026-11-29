@@ -96,9 +96,13 @@ func (s *Chapter) rollEnemy() {
 
 	var buf int
 	for i := range len(s.Enemies) {
+		if s.Enemies[i].Status != EnemyPending {
+			continue
+		}
+
 		buf += s.Enemies[i].Weight
 
-		if buf >= num {
+		if buf > num {
 			s.Enemies[i].Status = EnemyActive
 			spawnPoint := rand.IntN(len(s.EnemySpawn))
 			s.Enemies[i].Pos = s.EnemySpawn[spawnPoint]
