@@ -129,6 +129,9 @@ func NewRegistry(b *Builder) {
 		62100: {
 			zero_proto.Build_62101,
 		},
+		13106: {
+			b.Build_13105,
+		},
 		26101: {
 			zero_proto.Build_26102,
 		},
@@ -193,7 +196,7 @@ func NewRegistry(b *Builder) {
 			Build_40002,
 		},
 		40003: {
-			Build_40004,
+			b.Build_40004,
 		},
 	}
 }

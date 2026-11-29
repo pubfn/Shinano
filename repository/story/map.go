@@ -37,8 +37,6 @@ func (s *Chapter) initEntities() {
 			continue
 		}
 
-		fmt.Println(cell.ItemType)
-
 		switch cell.ItemType {
 		case 1:
 			s.Player = point{
@@ -52,36 +50,36 @@ func (s *Chapter) initEntities() {
 				y: cell.Y - s.Offset.y,
 			}
 
-			for _, v := range cfg.ChapterData[s.Id].BossId {
-				s.Boss = append(s.Boss, Enemy{
-					Id:     uint32(v),
-					Status: EnemyPending,
-					Pos:    pos,
-					Weight: 0,
-				})
-			}
+			s.Boss = append(s.Boss, Enemy{
+				Id:     uint32(cfg.ChapterData[s.Id].BossId[0]),
+				Status: EnemyPending,
+				Pos:    pos,
+				Weight: 0,
+			})
 
 		case 6:
-			for _, v := range cfg.ChapterData[s.Id].Enemy {
-				s.Enemies = append(s.Enemies, Enemy{
-					Id:     uint32(v.Id),
-					Status: EnemyPending,
-					Pos:    point{},
-					Weight: v.Weight,
-				})
-			}
 			s.EnemySpawn = append(s.EnemySpawn, point{
 				x: cell.X - s.Offset.x,
 				y: cell.Y - s.Offset.y,
 			})
 		}
 	}
+
+	for _, v := range cfg.ChapterData[s.Id].Enemy {
+		s.Enemies = append(s.Enemies, Enemy{
+			Id:     uint32(v.Id),
+			Status: EnemyPending,
+			Pos:    point{},
+			Weight: v.Weight,
+		})
+	}
+
 	s.EnemyRefresh = append([]int(nil), cfg.ChapterData[s.Id].EnemyRefesh...)
 
 	s.BossRefresh = cfg.ChapterData[s.Id].BossSpawnKillCount
 }
 
-func (s *Chapter) rollEnemy() {
+func (s *Chapter) rollEnemy() *Enemy {
 	var totalWeight int = 0
 
 	for _, enemy := range s.Enemies {
@@ -107,21 +105,40 @@ func (s *Chapter) rollEnemy() {
 			spawnPoint := rand.IntN(len(s.EnemySpawn))
 			s.Enemies[i].Pos = s.EnemySpawn[spawnPoint]
 			s.RemoveEnemySpawn(spawnPoint)
-			return
+			return &s.Enemies[i]
 		}
 	}
+	return nil
 }
 
-func (s *Chapter) mapUpdate() {
-	if len(s.EnemyRefresh) == 0 {
-		return
+func (s *Chapter) updateMap() ([]*Enemy, uint32) {
+	dif := []*Enemy{}
+	var itemType uint32
+
+	if s.BossRefresh != 0 {
+		if len(s.EnemyRefresh) == 0 {
+			return nil, 0
+		}
+
+		for range s.EnemyRefresh[0] {
+			dif = append(dif, s.rollEnemy())
+		}
+
+		s.EnemyRefresh = s.EnemyRefresh[1:]
+		itemType = 6
+
+	} else {
+		if len(s.Boss) == 0 {
+			fmt.Println("happend here")
+			return nil, 0
+		}
+
+		s.Boss[0].Status = EnemyActive
+		dif = append(dif, &s.Boss[0])
+		itemType = 8
 	}
 
-	for range s.EnemyRefresh[0] {
-		s.rollEnemy()
-	}
-
-	s.EnemyRefresh = s.EnemyRefresh[1:]
+	return dif, itemType
 }
 
 func (s *Chapter) RemoveEnemySpawn(index int) {

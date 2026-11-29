@@ -79,6 +79,10 @@ func (s *Chapter) isBlocked(ny, nx, x, y int, finish point) bool {
 	}
 
 	for _, e := range s.Enemies {
+		if e.Status != EnemyActive {
+			continue
+		}
+
 		if e.Pos.x == nx && e.Pos.y == ny &&
 			!(nx == finish.x && ny == finish.y) {
 			return true

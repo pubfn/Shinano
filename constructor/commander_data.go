@@ -48,6 +48,9 @@ func (b *Builder) Build_11003(msg *[]byte) ([]byte, int) {
 		AccPayLv:           proto.Uint32(0),
 		StoryList: []uint32{
 			2400001, // insta opening
+			1,
+			2,
+			3,
 		},
 		GuildWaitTime:  proto.Uint32(0),
 		ChatMsgBanTime: proto.Uint32(0),

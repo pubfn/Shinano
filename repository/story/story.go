@@ -45,12 +45,37 @@ func GetChapterList(b *sql.DB) ([]*protobuf.CHAPTERINFO, error) {
 func GetChapterInfo(id int) {
 }
 
+func (s *Chapter) MapUpdate() []*protobuf.CHAPTERCELLINFO_P13 {
+	update := []*protobuf.CHAPTERCELLINFO_P13{}
+	diff, itemType := s.updateMap()
+
+	if diff == nil {
+		return nil
+	}
+
+	for _, d := range diff {
+		update = append(update, &protobuf.CHAPTERCELLINFO_P13{
+			Pos: &protobuf.CHAPTERCELLPOS_P13{
+				Row:    proto.Uint32(uint32(d.Pos.y + s.Offset.y)),
+				Column: proto.Uint32(uint32(d.Pos.x + s.Offset.x)),
+			},
+			ItemType: &itemType,
+			ItemId:   &d.Id,
+			ItemFlag: proto.Uint32(0),
+			ItemData: proto.Uint32(0),
+			ExtraId:  []uint32{},
+		})
+	}
+
+	return update
+}
+
 func InitChapter(id uint32) *Chapter {
 	var chap Chapter
 
 	chap.initMap(id)
 	chap.initEntities()
-	chap.mapUpdate()
+	chap.updateMap()
 
 	return &chap
 }
