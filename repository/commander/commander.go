@@ -70,6 +70,18 @@ func NewCommader(accId int, db *sql.DB) error {
 			_, err = tx.Exec("insert into inventory(id, count) values (?,?)", 20001, 6742)
 			return err
 		},
+		func() error {
+			_, err = tx.Exec("insert into story (id, killboss, killenemy) values (?,?,?)", 101, 1, 1)
+			return err
+		},
+		func() error {
+			_, err = tx.Exec("insert into story (id, killboss, killenemy) values (?,?,?)", 102, 1, 2)
+			return err
+		},
+		func() error {
+			_, err = tx.Exec("insert into story (id, killboss, killenemy) values (?,?,?)", 103, 1, 2)
+			return err
+		},
 	}
 
 	for _, transaction := range funcs {

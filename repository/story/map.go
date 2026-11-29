@@ -1,7 +1,6 @@
 package story
 
 import (
-	"fmt"
 	"math/rand/v2"
 
 	"Shinano/cfg"
@@ -129,7 +128,6 @@ func (s *Chapter) updateMap() ([]*Enemy, uint32) {
 
 	} else {
 		if len(s.Boss) == 0 {
-			fmt.Println("happend here")
 			return nil, 0
 		}
 

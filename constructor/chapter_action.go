@@ -13,7 +13,7 @@ func (b *Builder) Build_13104(msg *[]byte) ([]byte, int) {
 
 	proto.Unmarshal(*msg, cs)
 
-	movePath := b.Chapter.StoryAct(cs.GetAct(), cs.GetActArg_1(), cs.GetActArg_2())
+	movePath := b.Chapter.StoryAct(cs.GetAct(), cs.GetActArg_1(), cs.GetActArg_2(), b.DB)
 
 	sc := &protobuf.SC_13104{
 		Result:           proto.Uint32(0),

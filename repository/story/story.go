@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"time"
 
+	"Shinano/cfg"
 	"Shinano/protobuf"
 
 	"google.golang.org/protobuf/proto"
@@ -11,7 +12,6 @@ import (
 
 func GetChapterList(b *sql.DB) ([]*protobuf.CHAPTERINFO, error) {
 	chapterList := []*protobuf.CHAPTERINFO{}
-
 	rows, err := b.Query("select * from story")
 	if err != nil {
 		return nil, err
@@ -20,29 +20,26 @@ func GetChapterList(b *sql.DB) ([]*protobuf.CHAPTERINFO, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		var id, progress, killboss, killenemy, takeboks, defeat, pass uint32
+		var id, killboss, killenemy uint32
 
-		err := rows.Scan(&id, &progress, &killboss, &killenemy, &takeboks, &defeat, &pass)
+		err := rows.Scan(&id, &killboss, &killenemy)
 		if err != nil {
 			return nil, err
 		}
 
 		chapterList = append(chapterList, &protobuf.CHAPTERINFO{
 			Id:               &id,
-			Progress:         &progress,
+			Progress:         proto.Uint32(100),
 			KillBossCount:    &killboss,
 			KillEnemyCount:   &killenemy,
-			TakeBoxCount:     &takeboks,
+			TakeBoxCount:     proto.Uint32(0),
 			TodayDefeatCount: proto.Uint32(0),
-			DefeatCount:      &defeat,
-			PassCount:        &pass,
+			DefeatCount:      proto.Uint32(1),
+			PassCount:        proto.Uint32(0),
 		})
 	}
 
 	return chapterList, nil
-}
-
-func GetChapterInfo(id int) {
 }
 
 func (s *Chapter) MapUpdate() []*protobuf.CHAPTERCELLINFO_P13 {
@@ -80,10 +77,13 @@ func InitChapter(id uint32) *Chapter {
 	return &chap
 }
 
-func (s *Chapter) StoryAct(actId uint32, y uint32, x uint32) []*protobuf.CHAPTERCELLPOS_P13 {
+func (s *Chapter) StoryAct(actId uint32, y uint32, x uint32, b *sql.DB) []*protobuf.CHAPTERCELLPOS_P13 {
 	movePath := []*protobuf.CHAPTERCELLPOS_P13{}
 
 	switch actId {
+	case 0:
+		s.completeChapter(b)
+
 	case 1:
 		{
 			path := s.bfs(point{
@@ -109,6 +109,16 @@ func (s *Chapter) StoryAct(actId uint32, y uint32, x uint32) []*protobuf.CHAPTER
 	}
 
 	return movePath
+}
+
+func (c *Chapter) completeChapter(b *sql.DB) error {
+	enemyCount := cfg.ChapterData[c.Id].BossSpawnKillCount
+	_, err := b.Exec("insert into story (id,  killboss, killenemy) values (?, ?, ?)", c.Id, 1, enemyCount)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (c *Chapter) StartChapter(shipId []uint32, fleetId *uint32) *protobuf.CURRENTCHAPTERINFO {
